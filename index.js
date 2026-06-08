@@ -1,45 +1,46 @@
-const { createServer } = require('node:http');
-const hostname = '127.0.0.1';
-const port = 8000;
+const express = require("express");
+const app = express();
+
 const fs = require('node:fs');
 
 function readHtml(res, file) {
-  fs.readFile(file, (err, data) => {
+  res.sendFile(__dirname + "/" + file, function (err) {
     if (err) {
-      console.error(err);
-      return;
+        console.error('Error sending file:', err);
+    } else {
+        console.log('Sent:', file);
     }
-    res.write(data);
-    res.end();
   });
 }
 
-const server = createServer((req, res) => {
-  res.setHeader('Content-Type', 'text/html');
-
-  const url = req.url;
-  let file = 'index.html';
-  switch (url) {
-    case "/":
-      res.statusCode = 200;
-      file = 'index.html';
-      break;
-    case "/about":
-      res.statusCode = 200;
-      file = 'about.html';
-      break;
-    case "/contact-me":
-      res.statusCode = 200;
-      file = 'contact-me.html';
-      break;
-    default:
-      res.statusCode = 404;
-      file = '404.html';
-      break;
-  }
-  
+app.get("/", (req, res) => {
+  res.status(200);
+  const file = 'index.html';
   readHtml(res, file);
 });
-server.listen(port, hostname, () => {
-  console.log(`Server running at http://${hostname}:${port}/`);
+
+app.get("/about", (req, res) => {
+  const file = 'about.html';
+  res.status(200);
+  readHtml(res, file);
+});
+
+app.get("/contact-me", (req, res) => {
+  const file = 'contact-me.html';
+  res.status(200);
+  readHtml(res, file);
+});
+
+app.use(function(req, res, next) {
+  const file = '404.html';
+  res.status(404);
+  readHtml(res, file);
+})
+
+const PORT = 3000;
+app.listen(PORT, (error) => {
+  if (error) {
+    throw error;
+  }
+  console.log(`My first Express app - listening on port ${PORT}!`);
 });
